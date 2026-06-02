@@ -70,6 +70,14 @@ export async function loadPortfolio(): Promise<PortfolioData> {
   let currentH2: string | null = null;
   let currentH3: string | null = null;
 
+  const findLastTextSection = (title: string) => {
+    for (let j = sections.length - 1; j >= 0; j--) {
+      const s = sections[j];
+      if (s.type === "text" && s.title === title) return s;
+    }
+    return undefined;
+  };
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
@@ -130,9 +138,7 @@ export async function loadPortfolio(): Promise<PortfolioData> {
 
     // 기타 텍스트 섹션 (예: Available Schedule의 주석 등)
     if (currentH2) {
-      const existingText = sections.findLast?.((s) => s.type === "text" && s.title === currentH2) as
-        | { type: "text"; title: string; text: string }
-        | undefined;
+      const existingText = findLastTextSection(currentH2);
       if (existingText) {
         existingText.text += `\n${trimmed}`;
       } else {
